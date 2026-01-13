@@ -7,6 +7,7 @@ use crate::blocking_state::{set_blocking_state, clear_blocking_state, BLOCKING_S
 use crate::{BlockableItem, BlockedApp, BlockedAppEvent};
 use super::monitoring::MONITOR;
 use sysinfo::{System, Signal};
+use std::path::PathBuf;
 
 /// Check if any blocked apps contain websites (for browser exception logic)
 fn has_website_url(blocked_apps: &Vec<BlockableItem>) -> bool {
@@ -257,11 +258,135 @@ pub fn platform_stop_blocking() {
     clear_blocking_state();
 }
 
-pub fn platform_get_application_icon_data(_bundle_id: &str) -> Option<String> {
-    // TODO: Extract application icons from .desktop files or app directories
-    // Return base64 encoded icon data
-    log::warn!("platform_get_application_icon_data not yet implemented for Linux");
+pub fn platform_get_application_icon_data(app_name: &str) -> Option<String> {
+    use std::fs;
+    use std::path::PathBuf;
+
+    // Common .desktop file locations
+    let search_paths = vec![
+        "/usr/share/applications",
+        "/usr/local/share/applications",
+        "~/.local/share/applications",
+    ];
+
+    // Expand ~ to home directory
+    let home = std::env::var("HOME").ok()?;
+    let search_paths: Vec<String> = search_paths
+        .iter()
+        .map(|p| p.replace("~", &home))
+        .collect();
+
+    // Search for .desktop file matching app_name
+    for dir in search_paths {
+        let dir_path = PathBuf::from(&dir);
+        if !dir_path.exists() {
+            continue;
+        }
+
+        // Try exact match first: app_name.desktop
+        let desktop_file = dir_path.join(format!("{}.desktop", app_name));
+        if let Some(icon_data) = try_extract_icon_from_desktop(&desktop_file) {
+            return Some(icon_data);
+        }
+
+        // Try case-insensitive search
+        if let Ok(entries) = fs::read_dir(&dir_path) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if let Some(filename) = path.file_stem() {
+                    if filename.to_string_lossy().to_lowercase() == app_name.to_lowercase() {
+                        if let Some(icon_data) = try_extract_icon_from_desktop(&path) {
+                            return Some(icon_data);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    log::debug!("No icon found for application: {}", app_name);
     None
+}
+
+fn try_extract_icon_from_desktop(desktop_file: &PathBuf) -> Option<String> {
+    use std::fs;
+
+    if !desktop_file.exists() {
+        return None;
+    }
+
+    let content = fs::read_to_string(desktop_file).ok()?;
+
+    // Parse Icon= line from .desktop file
+    for line in content.lines() {
+        if line.starts_with("Icon=") {
+            let icon_name = line.strip_prefix("Icon=")?.trim();
+            return find_and_encode_icon(icon_name);
+        }
+    }
+
+    None
+}
+
+fn find_and_encode_icon(icon_name: &str) -> Option<String> {
+    use std::fs;
+    use std::path::PathBuf;
+
+    // If it's an absolute path, use it directly
+    if icon_name.starts_with('/') {
+        return encode_image_file(&PathBuf::from(icon_name));
+    }
+
+    // Common icon theme directories
+    let icon_paths = vec![
+        "/usr/share/icons/hicolor",
+        "/usr/share/pixmaps",
+        "~/.local/share/icons",
+    ];
+
+    let home = std::env::var("HOME").ok()?;
+    let icon_paths: Vec<String> = icon_paths
+        .iter()
+        .map(|p| p.replace("~", &home))
+        .collect();
+
+    // Try common sizes and formats
+    let sizes = vec!["256x256", "128x128", "64x64", "48x48", "scalable"];
+    let extensions = vec!["png", "svg", "xpm"];
+
+    for base_path in &icon_paths {
+        for size in &sizes {
+            for ext in &extensions {
+                let icon_path = PathBuf::from(base_path)
+                    .join("apps")
+                    .join(size)
+                    .join(format!("{}.{}", icon_name, ext));
+
+                if let Some(data) = encode_image_file(&icon_path) {
+                    return Some(data);
+                }
+            }
+        }
+
+        // Also try direct match in pixmaps
+        let pixmap_path = PathBuf::from(base_path).join(format!("{}.png", icon_name));
+        if let Some(data) = encode_image_file(&pixmap_path) {
+            return Some(data);
+        }
+    }
+
+    None
+}
+
+fn encode_image_file(path: &PathBuf) -> Option<String> {
+    use std::fs;
+
+    if !path.exists() {
+        return None;
+    }
+
+    let image_data = fs::read(path).ok()?;
+    Some(base64::encode(&image_data))
 }
 
 #[cfg(test)]

@@ -8,6 +8,10 @@
     "is_browser": false
   },
   {
+    "app_external_id": "org.gnome.Calculator",
+    "is_browser": false
+  },
+  {
     "app_external_id": "facebook.com",
     "is_browser": true
   }

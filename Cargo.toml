@@ -27,6 +27,7 @@ evdev = "0.13.2"
 sysinfo = "0.30"
 libc = "0.2"
 nix = { version = "0.30", features = ["event"] }
+base64 = "0.21"
 
 [build-dependencies]
 cc = "1.0"
