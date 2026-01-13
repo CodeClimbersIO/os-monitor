@@ -1,16 +1,19 @@
-// Typewriter mode UI functions - deprecated but required for platform interface
+//! Typewriter mode UI stubs
+//!
+//! Typewriter mode is a macOS-specific feature that creates an overlay window.
+//! On Linux, these are no-ops since the feature is not supported/needed.
 
-/// deprecated: no-op
+/// Creates typewriter overlay window (no-op on Linux)
 pub fn platform_create_typewriter_window(_opacity: f64) {
-    log::warn!("deprecated platform_create_typewriter_window called - no-op");
+    // No-op: typewriter mode is macOS-specific
 }
 
-/// deprecated: no-op
+/// Syncs typewriter window z-order (no-op on Linux)
 pub fn platform_sync_typewriter_window_order() {
-    log::trace!("deprecated platform_sync_typewriter_window_order called - no-op");
+    // No-op: typewriter mode is macOS-specific
 }
 
-/// deprecated: no-op
+/// Removes typewriter overlay window (no-op on Linux)
 pub fn platform_remove_typewriter_window() {
-    log::warn!("deprecated platform_remove_typewriter_window called - no-op");
+    // No-op: typewriter mode is macOS-specific
 }

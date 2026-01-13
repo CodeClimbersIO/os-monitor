@@ -1,7 +1,35 @@
 //! Focus detection backends for different Linux display servers/compositors
 //!
-//! This module abstracts window focus detection so we can support multiple
-//! backends (X11, Hyprland, GNOME, KDE, etc.) without changing the rest of the codebase.
+//! # Architecture
+//!
+//! Linux has multiple display servers (X11, Wayland) and different Wayland compositors
+//! (GNOME, KDE, Hyprland, etc.) each with their own APIs for querying focused windows.
+//!
+//! This module provides a pluggable backend system:
+//! - **X11**: Uses `XGetInputFocus` + `XGetClassHint` (works on pure X11 and XWayland)
+//! - **Hyprland**: Uses `hyprctl activewindow -j` command
+//! - **GNOME**: Stub for D-Bus `org.gnome.Shell.Introspect` (TODO)
+//! - **KDE**: Stub for D-Bus KWin interface (TODO)
+//!
+//! ## Detection Flow
+//!
+//! 1. Check environment variables to detect compositor:
+//!    - `HYPRLAND_INSTANCE_SIGNATURE` → Hyprland
+//!    - `XDG_CURRENT_DESKTOP` + `WAYLAND_DISPLAY` → GNOME/KDE Wayland
+//!    - `DISPLAY` only → Pure X11
+//!    - Both `DISPLAY` + `WAYLAND_DISPLAY` → XWayland fallback
+//!
+//! 2. Try native backend, fall back to XWayland if it fails
+//!
+//! 3. Return `None` only if detection completely fails
+//!
+//! ## Note on App Blocking
+//!
+//! Focus detection is ONLY used for monitoring/events. App blocking works
+//! universally via process enumeration (see `blocking::kill_blocked_processes`),
+//! so it doesn't depend on compositor-specific code.
+//!
+//! # Public API
 //!
 //! Consumers only see:
 //! - `FocusedWindow` struct
