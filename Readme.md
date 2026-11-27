@@ -7,7 +7,7 @@ Implemented platforms:
 
 - [x] macOS
 - [ ] Windows
-- [ ] Linux
+- [x] Linux (X11; GNOME/XFCE)
 
 ## Supported functionality
 Refer to [src/platform.README.md](src/platform/README.md) for a list of supported functions and their functionality
@@ -26,6 +26,16 @@ Refer to `main.rs` for how the different
 - Rust toolchain (install via [rustup](https://rustup.rs/))
 - For macOS:
   - Xcode Command Line Tools
+- For Linux:
+  - An X11 (or XWayland) session; runs as a root service for `/dev/input`
+    access and process termination
+  - A [Nix](https://nixos.org/) setup is provided for a reproducible dev and
+    test environment (`nix develop`, `nix run .#vm-x11`)
+
+## Testing & QA
+See [docs/testing.md](docs/testing.md) for the automated test layers and the
+manual QA checklist. Running the Linux build from a Mac is covered in
+[docs/running-on-macos.md](docs/running-on-macos.md).
 
 ## Architecture
 See [architecture.md](architecture.md) for more information.

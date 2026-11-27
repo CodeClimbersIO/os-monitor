@@ -10,7 +10,7 @@
 # Process-kill app blocking is covered automatically by the nixosTest
 # (`nix build .#checks.x86_64-linux.vm-blocking`), which is out of scope for
 # this quick runner. X11 window-focus tracking remains a manual VM check
-# (`nix run .#vm-x11`). Both are documented in testing.md.
+# (`nix run .#vm-x11`). Both are documented in docs/testing.md.
 
 set -euo pipefail
 

@@ -13,7 +13,7 @@
 # Focus tracking is intentionally NOT asserted here: the os-monitor service
 # runs as a display-less root service, so its X focus backend cannot attach to
 # a user session. Verifying focus events remains a manual/interactive check
-# (see testing.md).
+# (see docs/testing.md).
 #
 # Run with: nix build .#checks.x86_64-linux.vm-blocking -L
 { pkgs }:
