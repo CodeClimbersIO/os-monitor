@@ -80,6 +80,12 @@ pub struct WebSocketServer {
     broadcast_sender: mpsc::UnboundedSender<HostMessage>,
 }
 
+impl Default for WebSocketServer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WebSocketServer {
     pub fn new() -> Self {
         let (broadcast_sender, _broadcast_receiver) = mpsc::unbounded_channel();
@@ -156,7 +162,7 @@ impl WebSocketServer {
         let mut disconnected_addrs = Vec::new();
         
         for (addr, sender) in connections.iter() {
-            if let Err(_) = sender.send(message.clone()) {
+            if sender.send(message.clone()).is_err() {
                 disconnected_addrs.push(*addr);
             }
         }
@@ -336,7 +342,8 @@ pub static CONNECTION_COUNT: once_cell::sync::Lazy<Arc<Mutex<u32>>> =
     once_cell::sync::Lazy::new(|| Arc::new(Mutex::new(0)));
 
 /// Global connections map for broadcasting
-pub static GLOBAL_CONNECTIONS: once_cell::sync::Lazy<Arc<Mutex<HashMap<SocketAddr, mpsc::UnboundedSender<HostMessage>>>>> = 
+type ConnectionMap = Arc<Mutex<HashMap<SocketAddr, mpsc::UnboundedSender<HostMessage>>>>;
+pub static GLOBAL_CONNECTIONS: once_cell::sync::Lazy<ConnectionMap> =
     once_cell::sync::Lazy::new(|| Arc::new(Mutex::new(HashMap::new())));
 
 /// Start the WebSocket server and return the port it's running on

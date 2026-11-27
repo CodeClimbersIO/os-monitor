@@ -57,7 +57,7 @@ pub fn platform_detect_changes() -> Result<(), MonitorError> {
         if let Some(focused) = backend.get_focused_window() {
             let mut last_id = LAST_FOCUSED_WINDOW_ID.lock().unwrap();
 
-            if last_id.map_or(true, |id| id != focused.id) {
+            if last_id.is_none_or(|id| id != focused.id) {
                 // Send window event for activity monitoring
                 if let Some(monitor) = MONITOR.lock().unwrap().clone() {
                     monitor.send_window_event(WindowEvent {

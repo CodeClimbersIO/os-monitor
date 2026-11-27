@@ -28,41 +28,11 @@
           modules = [
             (
               { pkgs, modulesPath, ... }:
-              let
-                # Build os-monitor from the current source
-                os-monitor = pkgs.rustPlatform.buildRustPackage {
-                  pname = "os-monitor";
-                  version = "0.4.9";
-                  src = ./.;
-
-                  cargoLock = {
-                    lockFile = ./Cargo.lock;
-                  };
-
-                  nativeBuildInputs = with pkgs; [
-                    pkg-config
-                    clang
-                  ];
-
-                  buildInputs = with pkgs; [
-                    xorg.libX11
-                    xorg.libXext
-                    xorg.libXcursor
-                    xorg.libXi
-                    xorg.libXrandr
-                  ];
-
-                  LIBRARY_PATH = pkgs.lib.makeLibraryPath [
-                    pkgs.xorg.libX11
-                    pkgs.xorg.libXext
-                    pkgs.xorg.libXcursor
-                    pkgs.xorg.libXi
-                    pkgs.xorg.libXrandr
-                  ];
-                };
-              in
               {
-                imports = [ (modulesPath + "/virtualisation/qemu-vm.nix") ];
+                imports = [
+                  (modulesPath + "/virtualisation/qemu-vm.nix")
+                  (import ./nix/common-machine.nix { inherit pkgs; })
+                ];
 
                 # VM settings
                 virtualisation = {
@@ -74,65 +44,24 @@
                   ];
                 };
 
-                # Use X11 with XFCE (lighter than GNOME, more reliable in VMs)
-                services.xserver.enable = true;
-                services.xserver.displayManager.lightdm.enable = true;
-                services.xserver.desktopManager.xfce.enable = true;
-
-                # Basic packages for testing
+                # Extra packages handy for interactive poking (the test VM
+                # keeps a leaner set in nix/common-machine.nix).
                 environment.systemPackages = with pkgs; [
                   vim
                   git
                   firefox
-                  mousepad # Simple text editor for blocking tests
-                  gnome-calculator # Simple calculator for multi-app blocking tests
-                  os-monitor # Our monitoring app
+                  chromium # for loading the Ebb browser extension (website-blocking QA)
+                  gnome-calculator
                 ];
 
-                # Copy blocklist config to /etc
-                environment.etc."os-monitor/blocklist.json".text = builtins.readFile ./blocklist.json;
-
-                # Auto-start os-monitor as a system service (needs root for /dev/input)
-                systemd.services.os-monitor = {
-                  description = "OS Monitor - Activity and blocking service";
-                  wantedBy = [ "multi-user.target" ];
-                  after = [ "network.target" ];
-                  serviceConfig = {
-                    ExecStart = "${os-monitor}/bin/os-monitor";
-                    Restart = "always";
-                    RestartSec = "5s";
-                    Environment = "RUST_LOG=info";
-                    # Run as root (required for /dev/input access)
-                    User = "root";
-                    # Run from /etc/os-monitor so it can find blocklist.json
-                    WorkingDirectory = "/etc/os-monitor";
-                  };
-                };
-
-                # Test user (password: test)
-                users.users.test = {
-                  isNormalUser = true;
-                  extraGroups = [
-                    "wheel"
-                    "networkmanager"
-                  ];
-                  initialPassword = "test";
-                };
-
-                # Allow test user to sudo without password (for convenience)
-                security.sudo.wheelNeedsPassword = false;
-
-                # Auto-login for convenience
-                services.displayManager.autoLogin = {
-                  enable = true;
-                  user = "test";
-                };
-
-                # Networking
                 networking = {
                   hostName = "nixos-x11-vm";
                   networkmanager.enable = true;
                 };
+
+                # Enable flakes + the unified `nix` CLI inside the VM so you can
+                # run `nix run`, `nix-shell -p ...`, etc. while QA-testing.
+                nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
                 # SSH for backup access
                 services.openssh.enable = true;
@@ -144,8 +73,6 @@
                   alsa.enable = true;
                   pulse.enable = true;
                 };
-
-                system.stateVersion = "25.11";
               }
             )
           ];
@@ -155,6 +82,17 @@
       # VM package
       packages.x86_64-linux = {
         vm-x11 = self.vmConfigurations.x11.config.system.build.vm;
+      };
+
+      #
+      # === Automated VM test ===
+      # Headless nixosTest: asserts app blocking + focus events with no human.
+      # Run with: nix build .#checks.x86_64-linux.vm-blocking -L
+      #
+      checks.x86_64-linux = {
+        vm-blocking = import ./nix/vm-test.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
       };
 
       #

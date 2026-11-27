@@ -10,7 +10,7 @@ use sysinfo::{System, Signal};
 use std::path::PathBuf;
 
 /// Check if any blocked apps contain websites (for browser exception logic)
-fn has_website_url(blocked_apps: &Vec<BlockableItem>) -> bool {
+fn has_website_url(blocked_apps: &[BlockableItem]) -> bool {
     blocked_apps.iter().any(|app| app.is_browser)
 }
 
@@ -207,7 +207,7 @@ pub fn kill_blocked_processes() {
 }
 
 pub fn platform_start_blocking(
-    blocked_apps: &Vec<BlockableItem>,
+    blocked_apps: &[BlockableItem],
     redirect_url: &str,
     blocklist_mode: bool,
 ) -> bool {
@@ -263,11 +263,9 @@ pub fn platform_get_application_icon_data(app_name: &str) -> Option<String> {
     use std::path::PathBuf;
 
     // Common .desktop file locations
-    let search_paths = vec![
-        "/usr/share/applications",
+    let search_paths = ["/usr/share/applications",
         "/usr/local/share/applications",
-        "~/.local/share/applications",
-    ];
+        "~/.local/share/applications"];
 
     // Expand ~ to home directory
     let home = std::env::var("HOME").ok()?;
@@ -329,7 +327,6 @@ fn try_extract_icon_from_desktop(desktop_file: &PathBuf) -> Option<String> {
 }
 
 fn find_and_encode_icon(icon_name: &str) -> Option<String> {
-    use std::fs;
     use std::path::PathBuf;
 
     // If it's an absolute path, use it directly
@@ -338,11 +335,9 @@ fn find_and_encode_icon(icon_name: &str) -> Option<String> {
     }
 
     // Common icon theme directories
-    let icon_paths = vec![
-        "/usr/share/icons/hicolor",
+    let icon_paths = ["/usr/share/icons/hicolor",
         "/usr/share/pixmaps",
-        "~/.local/share/icons",
-    ];
+        "~/.local/share/icons"];
 
     let home = std::env::var("HOME").ok()?;
     let icon_paths: Vec<String> = icon_paths
@@ -379,6 +374,7 @@ fn find_and_encode_icon(icon_name: &str) -> Option<String> {
 }
 
 fn encode_image_file(path: &PathBuf) -> Option<String> {
+    use base64::Engine;
     use std::fs;
 
     if !path.exists() {
@@ -386,7 +382,7 @@ fn encode_image_file(path: &PathBuf) -> Option<String> {
     }
 
     let image_data = fs::read(path).ok()?;
-    Some(base64::encode(&image_data))
+    Some(base64::engine::general_purpose::STANDARD.encode(&image_data))
 }
 
 #[cfg(test)]

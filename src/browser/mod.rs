@@ -62,6 +62,12 @@ pub struct BrowserState {
     blocking_rules: std::collections::HashMap<u32, BlockingRule>,
 }
 
+impl Default for BrowserState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl BrowserState {
     /// Create a new browser state
     pub fn new() -> Self {

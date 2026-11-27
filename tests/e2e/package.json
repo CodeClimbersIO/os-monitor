@@ -1,0 +1,13 @@
+{
+  "name": "os-monitor-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Headless-browser end-to-end tests for os-monitor website blocking",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "ws": "^8.18.0"
+  }
+}

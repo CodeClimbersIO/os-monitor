@@ -26,7 +26,7 @@ pub fn start_blocking(
     redirect_url: &str,
     blocklist_mode: bool,
 ) -> bool {
-    platform_start_blocking(&mut blocked_apps.to_vec(), redirect_url, blocklist_mode)
+    platform_start_blocking(blocked_apps, redirect_url, blocklist_mode)
 }
 
 pub fn stop_blocking() {

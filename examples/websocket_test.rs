@@ -23,7 +23,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     
     println!("✅ WebSocket server should be running on ws://localhost:8081");
     println!("📱 Load your browser extension and check the console logs");
-    println!("");
+    println!();
     
     // Test website blocking after 10 seconds
     println!("⏳ Will block Facebook in 10 seconds...");
@@ -76,7 +76,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("✅ Updated blocking rules for Facebook, Twitter, and Instagram");
     }
     
-    println!("");
+    println!();
     println!("🔄 Server running... Try visiting Facebook/Twitter/Instagram in your browser!");
     println!("📊 Check browser console for connection and blocking logs");
     println!("⚠️  Press Ctrl+C to stop");
