@@ -83,6 +83,12 @@ pub struct Monitor {
     event_sender: Sender<AppEvent>,
 }
 
+impl Default for Monitor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Monitor {
     pub fn new() -> Self {
         // A capacity of 100 should be more than enough for most use cases

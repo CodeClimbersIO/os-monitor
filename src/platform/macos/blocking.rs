@@ -45,7 +45,7 @@ pub extern "C" fn app_blocked_callback(
     }
 }
 
-fn has_website_url(blocked_apps: &Vec<BlockableItem>) -> bool {
+fn has_website_url(blocked_apps: &[BlockableItem]) -> bool {
     blocked_apps.iter().any(|app| app.is_browser)
 }
 
@@ -91,7 +91,7 @@ fn get_exceptions(has_website_url: bool, blocklist_mode: bool) -> Vec<BlockableI
 }
 
 pub fn platform_start_blocking(
-    blocked_apps: &Vec<BlockableItem>,
+    blocked_apps: &[BlockableItem],
     redirect_url: &str,
     blocklist_mode: bool,
 ) -> bool {

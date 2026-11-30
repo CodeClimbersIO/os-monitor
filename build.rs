@@ -109,7 +109,7 @@ fn main() {
             .args(&clang_args)
             // Add all source files as separate arguments
             .args(source_files.iter().map(|p| p.to_str().unwrap()))
-            .args(&[
+            .args([
                 "-I",
                 include_dir.to_str().unwrap(),
                 "-o",
@@ -165,5 +165,13 @@ fn main() {
         // Tell Cargo to rerun if our source changes
         println!("cargo:rerun-if-changed={}", source_path.display());
         println!("cargo:warning=Build script completed successfully");
+    } else if target_os == "linux" {
+        println!("cargo:info=Building for Linux...");
+
+        // Link X11 libraries (search paths set via .cargo/config.toml for NixOS)
+        println!("cargo:rustc-link-lib=X11");
+        println!("cargo:rustc-link-lib=Xext");
+
+        println!("cargo:warning=Linux build script completed successfully");
     }
 }

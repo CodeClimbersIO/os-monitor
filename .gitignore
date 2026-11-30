@@ -5,3 +5,26 @@
 *.a
 
 .DS_Store
+CLAUDE.md
+
+/tmp
+
+blocklist.json
+
+.direnv
+
+# vm stuff
+*.qcow2
+
+# nix build outputs
+result
+result-*
+
+# logs
+*.log
+
+# E2E test artifacts
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/package-lock.json
