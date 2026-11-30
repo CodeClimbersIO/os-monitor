@@ -129,6 +129,9 @@
                 xorg.libXcursor
                 xorg.libXi
                 xorg.libXrandr
+                # System Chromium for the headless-browser E2E (Playwright's
+                # bundled Chromium cannot resolve system libs on NixOS).
+                chromium
               ]
               ++ pkgs.lib.optionals isDarwin [
                 # macOS frameworks

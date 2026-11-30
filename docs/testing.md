@@ -72,6 +72,12 @@ E2E if Playwright isn't installed):
 ./scripts/qa.sh
 ```
 
+To save a transcript of the run to `test.log` (gitignored), use:
+
+```bash
+./scripts/test.sh
+```
+
 ---
 
 ## Manual QA
